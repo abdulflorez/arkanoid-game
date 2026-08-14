@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 An Arkanoid/Breakout clone built with plain HTML, CSS, and JavaScript — **zero dependencies**. No framework, no bundler, no package manager. Anyone should be able to open the game and play it directly.
 
-**Current state:** MVP is implemented. `index.html`, `game.js`, and `style.css` live at the project root; `assets/` holds only static assets (sprite sheet, sounds).
+**Current state:** MVP, block-break particle effects, and 10-level progression are implemented (see `specs/`). `index.html`, `game.js`, and `style.css` live at the project root; `assets/` holds only static assets (sprite sheet, sounds).
 
 Since there's no build system, there are no lint/test/build commands to run. Verify changes by opening `index.html` directly in a browser (no dev server required unless one gets introduced later).
 
@@ -26,6 +26,8 @@ Practical implications for any coding session in this repo:
 ## Project layout
 
 - `index.html`, `game.js`, `style.css` — the game itself, at the project root.
+  - `index.html` wraps `<canvas id="game">` in a `.game-wrap` div alongside `<select id="levelSelect">`, an HTML level picker overlaid on the canvas (visible only while paused).
+  - `game.js` defines `LEVELS` (10 hand-designed brick layouts, built via small shape-generator functions) and `loadLevel(n)`, which rebuilds `state.bricks`/`state.paddle`/`state.ball` for level `n`, applying `ZOOM_SCALE` (70%) from `ZOOM_START_LEVEL` (6) onward. Bricks with `breakable: false` are titanium (`TITANIUM_SPRITE`): unbreakable, worth no points, and ignored by the level-clear check.
 - `assets/` — static assets only:
   - `assets/spritesheet-breakout.png` — the sprite sheet image.
   - `assets/spritesheet.js` — sprite-drawing helper, loaded by `index.html` before `game.js`:
