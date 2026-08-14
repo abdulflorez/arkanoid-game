@@ -1,6 +1,6 @@
 # SPEC 01 — MVP jugable de Arkanoid
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** ninguna (primera spec del proyecto)
 > **Date:** 2026-08-12
 > **Objective:** Construir un Arkanoid jugable de principio a fin (paleta, bola, bloques, vidas, puntuación y victoria/derrota) abriendo un único HTML en el navegador, sin dependencias externas.
@@ -75,24 +75,25 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] Abrir `assets/index.html` directamente en el navegador carga el juego sin errores en consola.
-- [ ] La paleta se mueve con flechas izquierda/derecha, A/D, y siguiendo el mouse.
-- [ ] La bola se lanza con Space o click y rebota correctamente en paredes, techo y paleta.
-- [ ] El ángulo de rebote en la paleta varía según el punto de impacto.
-- [ ] Cada rebote en paleta/pared/techo reproduce `ball-bounce.mp3`.
-- [ ] Romper un bloque muestra la animación de explosión de su color, reproduce `break-sound.mp3`, y suma exactamente 10 puntos al score visible en pantalla.
-- [ ] Perder la bola resta una vida y la reinicia en la paleta; al llegar a 0 vidas se muestra la pantalla de Game Over.
-- [ ] Romper todos los bloques del nivel muestra la pantalla de Victoria.
-- [ ] Presionar Esc durante la partida pausa el juego y lo muestra visualmente; presionarlo de nuevo lo reanuda.
-- [ ] Al cargar la página se muestra la Start Screen antes de jugar.
-- [ ] El high score se guarda en `localStorage` bajo la clave `arkanoid:highScore:v1` y se muestra en Start Screen, Game Over y Victoria.
-- [ ] Recargar la página después de superar el high score conserva el nuevo valor.
-- [ ] Desde Game Over o Victoria, Enter o click reinician la partida (score, vidas, bloques) sin recargar la página, y sin perder el high score.
+- [x] Abrir `index.html` directamente en el navegador carga el juego sin errores en consola.
+- [x] La paleta se mueve con flechas izquierda/derecha, A/D, y siguiendo el mouse.
+- [x] La bola se lanza con Space o click y rebota correctamente en paredes, techo y paleta.
+- [x] El ángulo de rebote en la paleta varía según el punto de impacto.
+- [x] Cada rebote en paleta/pared/techo reproduce `ball-bounce.mp3`.
+- [x] Romper un bloque muestra la animación de explosión de su color, reproduce `break-sound.mp3`, y suma exactamente 10 puntos al score visible en pantalla.
+- [x] Perder la bola resta una vida y la reinicia en la paleta; al llegar a 0 vidas se muestra la pantalla de Game Over.
+- [x] Romper todos los bloques del nivel muestra la pantalla de Victoria.
+- [x] Presionar Esc durante la partida pausa el juego y lo muestra visualmente; presionarlo de nuevo lo reanuda.
+- [x] Al cargar la página se muestra la Start Screen antes de jugar.
+- [x] El high score se guarda en `localStorage` bajo la clave `arkanoid:highScore:v1` y se muestra en Start Screen, Game Over y Victoria.
+- [x] Recargar la página después de superar el high score conserva el nuevo valor.
+- [x] Desde Game Over o Victoria, Enter o click reinician la partida (score, vidas, bloques) sin recargar la página, y sin perder el high score.
 
 ## Decisions
 
 - **Sí:** `assets/index.html` como punto de entrada (junto a `game.js` y `style.css`), reutilizando `assets/assets/spritesheet.js` sin modificarlo. Es la opción que menos toca el código de assets ya existente, tal como sugiere CLAUDE.md.
 - **No:** mover `index.html` a la raíz del repo. Hubiera requerido editar la ruta hardcodeada en `spritesheet.js`.
+  - **Revisado post-implementación:** una vez jugable el MVP, se reorganizó el proyecto para que `assets/` contenga solo assets estáticos. `index.html`, `game.js` y `style.css` ahora viven en la raíz del repo; `assets/spritesheet.js`, `assets/spritesheet-breakout.png` y `assets/sounds/` quedaron un nivel más planos (`assets/spritesheet.js` en vez de `assets/assets/spritesheet.js`). Las rutas relativas ya usaban un solo nivel `assets/`, así que no hizo falta tocar código, solo mover archivos. Ver CLAUDE.md para el layout vigente.
 - **Sí:** un solo nivel fijo para el MVP. Minimiza superficie de implementación y es suficiente para validar el loop completo del juego.
 - **No:** niveles múltiples o generación aleatoria de bloques. Se deja para una spec futura de progresión.
 - **Sí:** puntos fijos (10) por bloque, sin variar por color. Simplifica el modelo de datos y la validación.
