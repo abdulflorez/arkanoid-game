@@ -17,6 +17,9 @@ const state = {
   bricks: [
     // { x, y, w: 32, h: 16, color: 'red', alive: true, exploding: false, explosionFrame: 0, explosionStartedAt: 0 }
   ],
+  particles: [
+    // { x, y, dx, dy, size, color, life, maxLife }
+  ],
 };
 
 state.ball.x = state.paddle.x + state.paddle.w / 2;
@@ -68,6 +71,20 @@ function createBricks() {
 
 state.bricks = createBricks();
 
+const PARTICLE_COLORS = {
+  red: '#e53935',
+  yellow: '#fdd835',
+  green: '#43a047',
+  cyan: '#00acc1',
+  magenta: '#d81b60',
+  hotpink: '#ff4081',
+};
+const PARTICLE_MAX_COUNT = 150;
+const PARTICLE_MIN_LIFE = 400;
+const PARTICLE_MAX_LIFE = 600;
+const PARTICLE_GRAVITY = 0.15;
+const PARTICLE_FRAME_MS = 1000 / 60; // asume ~60fps, igual que la física del resto del juego
+
 const keys = { left: false, right: false };
 
 function isLeftKey( key ) {
@@ -97,6 +114,7 @@ function resetGame() {
   state.score = 0;
   state.lives = 3;
   state.bricks = createBricks();
+  state.particles = [];
   state.paddle.x = ( canvas.width - state.paddle.w ) / 2;
   state.paddle.y = canvas.height - state.paddle.h - PADDLE_BOTTOM_MARGIN;
   resetBallToPaddle();
@@ -241,11 +259,39 @@ function checkPaddleCollision() {
   playBallBounce();
 }
 
+function spawnParticles( brick ) {
+  const count = 6 + Math.floor( Math.random() * 3 ); // 6-8
+  const centerX = brick.x + brick.w / 2;
+  const centerY = brick.y + brick.h / 2;
+
+  for ( let i = 0; i < count; i++ ) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 2;
+    const maxLife = PARTICLE_MIN_LIFE + Math.random() * ( PARTICLE_MAX_LIFE - PARTICLE_MIN_LIFE );
+
+    state.particles.push( {
+      x: centerX,
+      y: centerY,
+      dx: Math.cos( angle ) * speed,
+      dy: Math.sin( angle ) * speed,
+      size: 2 + Math.random() * 2,
+      color: PARTICLE_COLORS[ brick.color ],
+      life: maxLife,
+      maxLife,
+    } );
+  }
+
+  if ( state.particles.length > PARTICLE_MAX_COUNT ) {
+    state.particles.splice( 0, state.particles.length - PARTICLE_MAX_COUNT );
+  }
+}
+
 function explodeBrick( brick ) {
   brick.exploding = true;
   brick.explosionStartedAt = performance.now();
   brick.explosionFrame = 0;
   state.score += 10;
+  spawnParticles( brick );
   playBreakSound();
 }
 
@@ -290,6 +336,20 @@ function updateBricks() {
   } );
 }
 
+function updateParticles() {
+  for ( let i = state.particles.length - 1; i >= 0; i-- ) {
+    const particle = state.particles[ i ];
+    particle.dy += PARTICLE_GRAVITY;
+    particle.x += particle.dx;
+    particle.y += particle.dy;
+    particle.life -= PARTICLE_FRAME_MS;
+
+    if ( particle.life <= 0 ) {
+      state.particles.splice( i, 1 );
+    }
+  }
+}
+
 function checkVictory() {
   if ( state.screen === 'gameover' ) return;
 
@@ -315,6 +375,7 @@ function update() {
   }
 
   updateBricks();
+  updateParticles();
   checkVictory();
 }
 
@@ -328,6 +389,15 @@ function renderBricks() {
     }
     drawSprite( ctx, 'block_' + brick.color, brick.x, brick.y, brick.w, brick.h );
   } );
+}
+
+function drawParticles() {
+  state.particles.forEach( ( particle ) => {
+    ctx.globalAlpha = particle.life / particle.maxLife;
+    ctx.fillStyle = particle.color;
+    ctx.fillRect( particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size );
+  } );
+  ctx.globalAlpha = 1;
 }
 
 function renderHUD() {
@@ -414,6 +484,7 @@ function render() {
   ctx.clearRect( 0, 0, canvas.width, canvas.height );
 
   renderBricks();
+  drawParticles();
   drawSprite( ctx, 'paddle', state.paddle.x, state.paddle.y, state.paddle.w, state.paddle.h );
   drawSprite( ctx, 'ball', state.ball.x - state.ball.radius, state.ball.y - state.ball.radius, state.ball.radius * 2, state.ball.radius * 2 );
   renderHUD();
